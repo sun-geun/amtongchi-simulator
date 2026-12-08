@@ -82,12 +82,47 @@
  #printReport img{display:block!important;margin:0!important;padding:0!important;width:210mm!important;height:297mm!important;object-fit:fill!important;break-after:page!important;page-break-after:always!important;break-inside:avoid!important}
  #printReport img:last-child{break-after:auto!important;page-break-after:auto!important}
 }
+
+/* v1.9: treat the covered 5% model, illustrative 20% scenario, and 100% noncovered case as separate comparison axes. */
+.cost-response{margin:16px 20px 19px;padding:19px 20px 20px;border:1px solid #e1e6eb;border-radius:13px;background:#fbfcfd;}
+.cost-response-top{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:15px;}
+.cost-response-title{font-size:19px;font-weight:900;letter-spacing:-.035em;color:#233449;margin:0 0 5px;}
+.cost-response-desc{color:#627082;font-size:12px;line-height:1.6;margin:0;max-width:720px;}
+.cost-response-select{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.cost-response-select label{font-size:12px;color:#344a5b;font-weight:800;}
+.cost-response-select select{max-width:min(100%,380px);min-width:210px;border:1px solid #cdd5df;border-radius:9px;background:#fff;padding:10px;font:inherit;font-size:12px;font-weight:750;}
+.cost-response-context{border:1px solid #e6eaf0;border-radius:9px;padding:11px 13px;background:#fff;font-size:12px;line-height:1.55;color:#58697a;margin-bottom:13px;}
+.cost-response-context b{color:#233347;}
+.cost-response-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;}
+.cost-response-card{border:1px solid #e0e6ec;background:#fff;border-radius:11px;padding:15px;min-width:0;}
+.cost-response-card.uncovered{background:#fffafa;border-color:#efddd8;}
+.cost-response-card h4{font-size:14px;margin:0 0 4px;color:#243449;font-weight:850;letter-spacing:-.025em;}
+.cost-response-card .response-mini{font-size:11px;line-height:1.5;color:#788496;margin:0 0 14px;}
+.response-lines{display:grid;gap:8px;}
+.response-line{display:flex;align-items:start;justify-content:space-between;gap:8px;font-size:12px;line-height:1.55;}
+.response-line span{color:#657488;min-width:0;}
+.response-line strong{color:#243449;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums;}
+.response-line.highlight{border-top:1px solid #e8edf1;padding-top:10px;margin-top:2px;}
+.response-line.highlight strong{color:#097663;font-size:16px;}
+.response-line.highlight strong.negative{color:#be382a;}
+.response-line.highlight strong.unavailable{color:#708092;font-size:12px;}
+.cost-response-warning{font-size:11px;color:#69788a;line-height:1.6;margin-top:13px;}
+.costs-table .amount-basis{display:block;color:#8a7581;font-size:10px;font-weight:500;margin-top:3px;white-space:normal;line-height:1.3;}
+@media(max-width:900px){.cost-response-grid{grid-template-columns:1fr}.cost-response{margin:13px 13px 18px;padding:15px}.cost-response-select{width:100%}.cost-response-select select{flex:1;min-width:0;width:100%}}
+@media print{.cost-response{display:none!important}}
 </style></head><body>
 <header class="masthead"><div class="mast-inner"><div class="brand"><div class="meritz">meritz</div><div class="brand-line"></div><div class="brand-sub">교육·상담용 시뮬레이터</div></div><div class="top-right">제작 · 탄방케어링 오선근 CM</div></div></header>
 <main class="page"><section class="hero"><div><div class="kicker">CANCER TREATMENT COVERAGE</div><h1>암통합치료비 보장 시뮬레이터</h1><p>가입 담보를 선택하면 치료방법별 급여·비급여 예상 지급액과 대표 치료비를 한눈에 비교합니다.</p></div><div class="hero-actions"><button class="button" id="resetBtn" type="button">예시 초기화</button><button class="button primary" id="printBtn" type="button">요약정리</button></div></section>
 <section class="section" id="step01"><div class="section-head"><div><div class="step">STEP 01</div><h2>가입 담보 및 가입금액</h2></div><div class="section-desc">기본형과 실속형 중 하나만 선택할 수 있습니다. 비통치1은 판매중지된 기존 가입고객 분석용입니다.</div></div><div class="section-inner"><div class="plan-grid" id="planGrid"></div><div class="settings"><div><strong>비급여 담보 지급시점</strong><div class="settings-note">비통치2·비급여 주요치료형만 가입 첫 1년의 지급액 50% 적용</div></div><div><label><input type="radio" name="year" value="after" checked> 계약 1년 경과 후</label><label><input type="radio" name="year" value="first"> 계약 첫 1년 (보장개시 후)</label></div></div><div class="summary-strip" id="selectionSummary"></div><div id="selectionError" class="empty-warning hidden"></div></div></section>
 <section class="section" id="step02"><div class="section-head"><div><div class="step">STEP 02 · 핵심</div><h2>치료방법별 예상 보험금</h2></div><div class="section-desc">수술 · 약물 · 방사선의 모든 세부치료를 급여·비급여로 동시에 표시합니다. 금액을 누르면 포괄보장과 세부보장 산출 내역을 확인할 수 있습니다.</div></div><div class="key-points"><span><b>금액 단위</b> 만원</span><span><b>합산 방식</b> 포괄 + 특정치료 + 가입 담보별 합계</span><span><b>기준</b> 첫 치료·각 지급요건 충족</span></div><div id="coverageGroups" class="cost-groups coverage-groups" aria-label="수술·약물·방사선 예상 보험금 비교"></div><div class="table-caption">* 모바일에서는 표를 좌우로 스크롤해 보세요. 급여·비급여 각 열은 별도 시나리오이며 서로 더하는 금액이 아닙니다. 특정면역항암의 표적항암 추가 지급은 개별 요건 확인 전 기본 합계에 넣지 않고, 해당하는 경우의 추가 지급액을 별도로 표시합니다.</div><div class="extra-wrap"><details id="extraDetails" open><summary><span class="extra-title">기본형 추가 보장: 검사·통증완화·재활</span> <span class="show-more">펼치기 / 접기</span></summary><div class="extras-grid" id="extraRows"></div><p class="small-label">기본형 가입 시에만 지급 가능하며 검사·통증완화는 항목별 연간 1회, 재활은 1일 1회·연간 합산 20회 등 약관 조건 적용.</p></details></div><div class="disclaimer">이 화면은 교육·상담용 예상 지급액이며 실제 보험금 지급을 확정하지 않습니다. 이전 지급이 없는 단일 치료 사건을 가정하고, 지급횟수·보장 대상 여부·보험계약별 약관판본은 별도 확인해야 합니다. 비통치1 지급액은 구약관 원본이 없어 교육 리플렛을 기준으로 적용했습니다.</div></section>
-<section class="section" id="step03"><div class="section-head"><div><div class="step">STEP 03</div><h2>대표 치료비와 예상 보험금 비교</h2></div><div class="section-desc">STEP 02와 동일한 치료방법을 사용합니다. 수술은 1회, 약물·방사선은 대표 기간과 횟수를 기준으로 계산합니다.</div></div><div class="key-points"><span><b>치료비</b> 공개가격·약가·건강보험 수가 기반</span><span><b>차액</b> 예상 보험금 − 기준 치료비</span><span><b>비급여</b> 일부 약가 100%·수가 100% 모형</span></div><div id="costGroups" class="cost-groups" aria-label="수술·약물·방사선 치료비 비교"></div><div class="table-caption">* 모바일에서는 표를 좌우로 스크롤해 보세요. 금액은 만원 단위로 반올림. '-'는 비용 근거 미확보를 뜻하며 치료비가 0원이라는 뜻이 아닙니다. 일부 기간은 환자 평균이 아니라 대표 프로토콜입니다.</div><div class="disclaimer">항암제 급여 적용은 암종·치료차수·허가·산정특례 등 조건에 따라 달라집니다. 3D-CRT·IMRT의 비급여 금액은 병원 고시가격이 아닌 수가 100% 환산 모형입니다. CAR-T 급여 약가 5% 모형은 본인부담상한제 적용 전 값입니다. 진료비에는 검사·입원·부작용 치료 등 추가 항목이 포함될 수 있습니다. 특정면역항암에서 표적항암 보장까지 받을 경우의 추가금액은 STEP 03 기본 차액에 포함하지 않습니다. 교육용 정액보험금과 치료비 차액은 실제 환자의 최종 부담액이나 보험금 지급확정액이 아닙니다.</div></section>
+<section class="section" id="step03"><div class="section-head"><div><div class="step">STEP 03</div><h2>치료비 대비 보험금 대응</h2></div><div class="section-desc">STEP 02와 동일한 치료방법을 사용합니다. 수술은 1회, 약물·방사선은 대표 기간과 횟수를 기준으로 계산합니다.</div></div><div class="key-points"><span><b>급여</b> 일부 약가·수가에 5% 부담 이미 반영</span><span><b>대응</b> 보험금 − 가정 환자부담</span><span><b>비급여</b> 100% 부담 또는 공개가격·모형</span></div><div class="cost-response" id="costResponsePanel" aria-label="치료비 대응 상세 비교">
+  <div class="cost-response-top"><div><h3 class="cost-response-title">치료비 대응 상세 비교</h3><p class="cost-response-desc">특순통치와 같은 대응 비교 방식으로, 암 치료비를 산특 5% · 미적용 20% · 비급여 100% 사례로 나눠 봅니다. 비교 가능한 행만 산술 계산합니다.</p></div>
+    <div class="cost-response-select"><label for="responseTreatment">치료방법 선택</label><select id="responseTreatment"></select></div></div>
+  <div class="cost-response-context" id="responseContext" aria-live="polite"></div>
+  <div class="cost-response-grid" id="responseCards" aria-live="polite"></div>
+  <div class="cost-response-warning">5% / 20%는 급여 기준 전체 비용을 확인할 수 있는 동일 약가·수가 모형에 한해서만 계산합니다. 실제 본인부담률은 암 산정특례 적용 여부, 치료 인정기준, 의료기관·입원/외래, 비급여·전액본인부담 등에 따라 달라집니다. 보험금 역시 가입한 특약의 지급요건 충족을 가정한 정액보험금입니다.</div>
+</div>
+<div id="costGroups" class="cost-groups" aria-label="수술·약물·방사선 치료비 비교"></div><div class="table-caption">* 모바일에서는 표를 좌우로 스크롤해 보세요. 금액은 만원 단위로 반올림. '-'는 비용 근거 미확보를 뜻하며 치료비가 0원이라는 뜻이 아닙니다. 일부 기간은 환자 평균이 아니라 대표 프로토콜입니다.</div><div class="disclaimer">항암제 급여 적용은 암종·치료차수·허가·산정특례 등 조건에 따라 달라집니다. 급여 비용 중 일부는 이미 5% 본인부담을 반영한 값이므로 이 수치에 5%를 다시 곱하지 않습니다. 3D-CRT·IMRT의 비급여 금액은 병원 고시가격이 아닌 수가 100% 환산 모형입니다. CAR-T 급여 약가 5% 모형은 본인부담상한제 적용 전 값입니다. 진료비에는 검사·입원·부작용 치료 등 추가 항목이 포함될 수 있습니다. 특정면역항암에서 표적항암 보장까지 받을 경우의 추가금액은 STEP 03 기본 차액에 포함하지 않습니다. 교육용 정액보험금과 치료비 차액은 실제 환자의 최종 부담액이나 보험금 지급확정액이 아닙니다.</div></section>
 <footer class="foot"><span>제작 · 탄방케어링 오선근 CM</span><span>데이터 기준: 특별약관 106/108/112/114 · 비통치1 2025-10 교육 리플렛 · STEP03 2026-11-06 기준표</span><span>브라우저에서만 계산 · 개인정보 전송 없음</span></footer></main><section id="printReport" class="print-report" aria-label="인쇄용 요약정리"></section><dialog id="reportDialog" class="report-dialog" aria-label="요약정리 미리보기"><div class="report-head"><strong>요약정리 미리보기</strong><button type="button" class="button" id="reportClose">닫기</button></div><div id="reportImages" class="report-image-wrap" aria-label="요약정리 A4 1·2페이지 미리보기"></div><div class="report-actions"><button type="button" class="button" id="reportImagesZip">이미지 저장 (2장 ZIP)</button><button type="button" class="button primary" id="reportPdf">PDF 저장 · 인쇄</button></div></dialog>
 <script>/* 암통합치료비 교육·상담용 단일 치료 시나리오 엔진
  * 화폐 단위: 만원. 데이터 기준: 최신 약관 106/108/112/114, 비통치1 교육 리플렛.
@@ -309,6 +344,45 @@
   }
   function costCell(n){return n===null||n===undefined?'<span class="gap-empty">—</span>':`<span class="cost-num">${money(n)}</span>`;}
   function diffCell(n,unknown){if(unknown)return '<span class="gap-empty">산정 불가</span>';return `<span class="${n>=0?'gap-pos':'gap-neg'}">${n>=0?'+':'−'}${money(Math.abs(n))}</span>`;}
+  // STEP 03 가정 비교 전용: 기존 급여 수치는 수술행위료·약제 본인부담 등 의미가 다르다.
+  // 확인된 동등 약가/수가 환산 모델만 동일 총액의 5%/20%를 대응 계산한다.
+  const FIVE_PERCENT_MODELS=new Set(['chemo_standard','target_tagrisso','immune_keytruda','adc_enhertu','cart_kymria','rad_standard','rad_imrt']);
+  let responseTreatmentId='target_tagrisso';
+  function patientResponse(row){
+    const valid5=FIVE_PERCENT_MODELS.has(row.id)&&Number.isFinite(row.insured)&&Number.isFinite(row.noncovered)&&
+      Math.abs(row.insured-row.noncovered*.05)<.03;
+    const paidCovered=E.evaluate(row.id,selection,false).total;
+    const paidUncovered=E.evaluate(row.id,selection,true).total;
+    const five=valid5?row.insured:null;
+    const twenty=valid5?Math.round(row.noncovered*.2*100)/100:null;
+    const full=Number.isFinite(row.noncovered)?row.noncovered:null;
+    const diff=(benefit,cost)=>Number.isFinite(cost)&&Number.isFinite(benefit)?benefit-cost:null;
+    return {five,twenty,full,paidCovered,paidUncovered,valid5,
+      diffFive:diff(paidCovered,five),diffTwenty:diff(paidCovered,twenty),diffFull:diff(paidUncovered,full)};
+  }
+  function renderPatientResponse(){
+    const row=costs.find(r=>r.id===responseTreatmentId)||costs[0];
+    responseTreatmentId=row.id;
+    $('responseTreatment').value=row.id;
+    const v=patientResponse(row);
+    const source=(row.cost_source||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('https://'));
+    $('responseContext').innerHTML=`<b>${safe(row.name)}</b> · ${safe(row.period)} · ${safe(row.frequency)}
+      <div class="small-label" style="margin-top:5px">비용 근거: ${safe(row.source_type)} / ${safe(row.cost_unit)}. ${safe(row.caution)}</div>
+      ${source?`<a class="source-link" href="${safe(source)}" target="_blank" rel="noopener noreferrer">원자료 확인</a>`:''}`;
+    const card=(title,subtitle,price,benefit,delta,klass)=>{
+      const costText=Number.isFinite(price)?money(price):'환자부담 근거 미확보';
+      const benefitText=Number.isFinite(benefit)?money(benefit):'요건 확인 필요';
+      const deltaText=delta===null?'산정 보류':(delta>=0?'+':'−')+money(Math.abs(delta));
+      return `<article class="cost-response-card ${klass}"><h4>${title}</h4><p class="response-mini">${subtitle}</p><div class="response-lines">
+       <div class="response-line"><span>가정 환자부담금</span><strong>${costText}</strong></div>
+       <div class="response-line"><span>예상 정액보험금</span><strong>${benefitText}</strong></div>
+       <div class="response-line highlight"><span>보험금 − 환자부담</span><strong class="${delta===null?'unavailable':delta<0?'negative':''}">${deltaText}</strong></div>
+      </div></article>`;
+    };
+    $('responseCards').innerHTML=card('산정특례 적용 · 5%','급여 인정 및 산정특례 해당을 가정',v.five,v.paidCovered,v.diffFive,'')+
+      card('산정특례 미적용 · 20%','동일 급여총액의 20%를 적용한 교육용 가정',v.twenty,v.paidCovered,v.diffTwenty,'')+
+      card('비급여·전액부담 · 100%','공개가격 또는 100% 약가·수가 모델',v.full,v.paidUncovered,v.diffFull,'uncovered');
+  }
   function sourceLinks(row){
     const s=(row.cost_source||'').split(';').map(v=>v.trim()).filter(v=>v.startsWith('https://'));
     return s.length?`<a class="source-link" href="${safe(s[0])}" target="_blank" rel="noopener noreferrer" title="${safe(row.caution)}">출처 보기</a>`:'<span class="small-label">대표 모형</span>';
@@ -316,20 +390,22 @@
   
    function renderCosts(){
      // 카테고리마다 동일한 열 제목을 반복해 긴 화면에서도 금액의 의미를 확인하게 한다.
-     const tableHead=`<thead><tr><th rowspan="2" scope="col">세부 치료방법</th><th rowspan="2" scope="col">대표 기간</th><th rowspan="2" scope="col">횟수</th><th colspan="3" scope="colgroup" style="text-align:center">급여 시나리오</th><th colspan="3" scope="colgroup" style="text-align:center">비급여·전액부담 시나리오</th><th rowspan="2" scope="col">근거</th></tr><tr><th style="text-align:right" scope="col">기준 치료비</th><th style="text-align:right" scope="col">예상 보험금</th><th style="text-align:right" scope="col">차액</th><th style="text-align:right" scope="col">기준 치료비</th><th style="text-align:right" scope="col">예상 보험금</th><th style="text-align:right" scope="col">차액</th></tr></thead>`;
+     const tableHead=`<thead><tr><th rowspan="2" scope="col">세부 치료방법</th><th rowspan="2" scope="col">대표 기간</th><th rowspan="2" scope="col">횟수</th><th colspan="3" scope="colgroup" style="text-align:center">급여 참고값(일부 5% 반영)</th><th colspan="3" scope="colgroup" style="text-align:center">비급여·전액부담 기준값</th><th rowspan="2" scope="col">근거</th></tr><tr><th style="text-align:right" scope="col">참고 비용</th><th style="text-align:right" scope="col">예상 보험금</th><th style="text-align:right" scope="col">보험금−참고값</th><th style="text-align:right" scope="col">참고 비용</th><th style="text-align:right" scope="col">예상 보험금</th><th style="text-align:right" scope="col">보험금−참고값</th></tr></thead>`;
      const all=[];
      for(const [g,rows] of Object.entries(groups)){
        const body=[];
        for(const r of rows){
          const v=E.priceComparison(r.id,selection,r);
          const s=v.insured,t=v.noncovered;
-         body.push(`<tr><td class="therapy">${safe(r.name)}<div class="small-label">${safe(r.source_type)}</div></td><td class="period-cell">${safe(r.period)}</td><td class="frequency-cell">${safe(r.frequency)}</td><td class="money">${costCell(s.price)}</td><td class="money">${money(s.benefit)}</td><td class="money">${diffCell(s.diff,s.diff===null)}</td><td class="money">${costCell(t.price)}</td><td class="money">${money(t.benefit)}</td><td class="money">${diffCell(t.diff,t.diff===null)}</td><td>${sourceLinks(r)}</td></tr>`);
+         body.push(`<tr><td class="therapy">${safe(r.name)}<div class="small-label">${safe(r.source_type)}</div></td><td class="period-cell">${safe(r.period)}</td><td class="frequency-cell">${safe(r.frequency)}</td><td class="money">${costCell(s.price)}<small class="amount-basis">${FIVE_PERCENT_MODELS.has(r.id)?"5% 부담 이미 반영":"해당 행의 기준값"}</small></td><td class="money">${money(s.benefit)}</td><td class="money">${diffCell(s.diff,s.diff===null)}</td><td class="money">${costCell(t.price)}</td><td class="money">${money(t.benefit)}</td><td class="money">${diffCell(t.diff,t.diff===null)}</td><td>${sourceLinks(r)}</td></tr>`);
        }
        all.push(`<section class="cost-section" aria-label="${safe(g)} 치료비 비교"><div class="cost-section-heading"><h3>${safe(g)} 치료비 비교</h3><span class="cost-count">${rows.length}개 치료방법 · 급여 / 비급여 각각 표시</span></div><div class="table-wrap"><table class="data-table costs-table" aria-label="${safe(g)} 치료비와 보험금 비교표">${tableHead}<tbody>${body.join('')}</tbody></table></div></section>`);
      }
      $('costGroups').innerHTML=all.join('');
-   }  function redraw(){drawPlans();redrawSummary();renderCoverage();renderExtras();renderCosts();}
+   }  function redraw(){drawPlans();redrawSummary();renderCoverage();renderExtras();renderCosts();renderPatientResponse();}
   document.querySelectorAll('input[name="year"]').forEach(r=>r.addEventListener('change',e=>{selection.firstYear=e.currentTarget.value==='first';redraw();}));
+  $('responseTreatment').innerHTML=costs.map(r=>`<option value="${safe(r.id)}">${safe(r.name)}</option>`).join('');
+  $('responseTreatment').addEventListener('change',e=>{responseTreatmentId=e.currentTarget.value;renderPatientResponse();});
 
   // v1.7: 2쪽으로 작성하는 별도의 교육·상담용 보고서. 계산엔진/가격 데이터는 수정하지 않는다.
   // 1쪽: 가입 담보 및 포괄·세부 중복지급을 설명하는 카드
@@ -437,58 +513,68 @@
     return p.canvas;
   }
   function pageCosts(){
-    const p=canvasPage(2,'대표 치료비와 보험금 대응','대표 치료기간·횟수를 반영한 비교 · 비용 기준은 STEP 03과 동일');
+    const p=canvasPage(2,'치료비 환자부담과 보험금 대응','기존 STEP 03 금액 기준 · 산특 5% / 미적용 20% / 비급여 100% 각각 비교');
     p.rr(60,244,1120,100,12,RC.pale);
-    p.text('치료비 · 보험금 · 차액',80,265,25,RC.ink,800);
-    p.text('차액 = 예상 보험금 − 기준 치료비',625,266,19,RC.sub,620,530);
-    p.text('수술은 1회, 약물·방사선은 아래에 표기한 기간과 횟수를 기준으로 비교합니다.',81,309,17,RC.sub,570,1060);
+    p.text('치료비 대응 3가지 시나리오',80,265,25,RC.ink,800);
+    p.text('보험금 − 가정 환자부담 = 차액',646,266,19,RC.sub,650,510);
+    p.text('동일 약가·수가의 5%가 확인된 경우만 급여 5%·20%를 계산합니다. 나머지는 미산정.',81,309,17,RC.sub,560,1060);
     const rows=[
       ['수술','일반암 수술(위절제)','수술 1회 · 급여','surg_stomach',false],
       ['수술','유방 부분절제','수술 1회 · 급여','surg_breast',false],
       ['수술','갑상선 수술','수술 1회 · 급여','surg_thyroid',false],
       ['수술','다빈치 로봇(일반암)','수술 1회 · 비급여','robot_general',true],
       ['수술','다빈치 로봇(전립선암)','수술 1회 · 비급여','robot_prostate',true],
-      ['약물','일반 항암(mFOLFOX6)','약 6개월 · 12주기 · 비급여 모형','chemo_standard',true],
-      ['약물','표적항암(타그리소)','1년 · 365정 · 비급여 모형','target_tagrisso',true],
-      ['약물','면역항암(키트루다)','1년 · 17회 · 비급여 모형','immune_keytruda',true],
-      ['약물','ADC(엔허투)','1년 · 17회 · 비급여 모형','adc_enhertu',true],
-      ['약물','CAR-T(킴리아)','약 3개월 · 1회 · 비급여 모형','cart_kymria',true],
-      ['방사선','일반 방사선(3D-CRT)','약 5주 · 25회 · 급여','rad_standard',false],
-      ['방사선','세기조절방사선(IMRT)','약 5주 · 25회 · 급여','rad_imrt',false],
-      ['방사선','양성자치료','약 5주 · 25회 · 비급여','rad_proton',true],
-      ['방사선','중입자치료','약 3주 · 12회 · 비급여','rad_carbon',true]
+      ['약물','일반 항암(mFOLFOX6)','약 6개월 · 12주기','chemo_standard',true],
+      ['약물','표적항암(타그리소)','1년 · 365정','target_tagrisso',true],
+      ['약물','면역항암(키트루다)','1년 · 17회','immune_keytruda',true],
+      ['약물','ADC(엔허투)','1년 · 17회','adc_enhertu',true],
+      ['약물','CAR-T(킴리아)','약 3개월 · 1회','cart_kymria',true],
+      ['방사선','일반 방사선(3D-CRT)','약 5주 · 25회','rad_standard',false],
+      ['방사선','세기조절방사선(IMRT)','약 5주 · 25회','rad_imrt',false],
+      ['방사선','양성자치료','약 5주 · 25회','rad_proton',true],
+      ['방사선','중입자치료','약 3주 · 12회','rad_carbon',true]
     ];
-    const col=(y)=>{
+    const col=y=>{
       p.rr(60,y,1120,41,7,'#EBF0F4');
       p.text('치료방법 · 대표 기간/횟수',78,y+9,17,RC.sub,800);
-      p.text('기준 치료비',669,y+9,17,RC.sub,800);
-      p.text('예상 보험금',854,y+9,17,RC.sub,800);
-      p.text('단순 차액',1034,y+9,17,RC.sub,800);
+      p.text('산특 적용 5%',569,y+9,17,RC.sub,800);
+      p.text('미적용 20% 가정',754,y+9,17,RC.sub,800);
+      p.text('비급여 100%',957,y+9,17,RC.sub,800);
+    };
+    const cell=(x,y,burden,benefit,diff)=>{
+      if(!Number.isFinite(burden)){
+        p.text('—',x,y+6,18,RC.muted,760,176);
+        p.text('부담액 미산정',x,y+31,13,RC.muted,520,176);
+        return;
+      }
+      p.text(rptMoney(burden),x,y+4,17,RC.ink,800,185);
+      p.text('보험 '+rptMoney(benefit),x,y+23,13,RC.sub,600,185);
+      p.text('차액 '+rptDelta(diff),x,y+40,13,diff===null?RC.muted:(diff>=0?RC.green:RC.redDeep),760,185);
     };
     let y=370;
     for(const group of ['수술','약물','방사선']){
       p.text(group+' 치료',67,y+2,22,RC.ink,850);
-      p.text(group==='수술'?'수술 1회 기준':group==='약물'?'표준·대표 투약기간 기준':'대표 조사 코스 기준',640,y+7,17,RC.muted,550,520);
+      p.text(group==='수술'?'수술 1회 기준':group==='약물'?'대표 투약기간 기준':'대표 조사 코스 기준',640,y+7,17,RC.muted,550,520);
       y+=38;
       col(y);y+=43;
       const items=rows.filter(v=>v[0]===group);
-      items.forEach(([kind,name,period,id,non],i)=>{
-        const cost=pickCost(id),scenario=E.priceComparison(id,selection,cost),side=non?scenario.noncovered:scenario.insured;
+      items.forEach(([kind,name,period,id],i)=>{
+        const row=pickCost(id),resp=patientResponse(row);
         if(i%2===0)p.rr(60,y,1120,56,7,'#F8FAFB');
-        p.text(name,78,y+5,19,RC.ink,780,556);
-        p.text(period,78,y+34,15,RC.muted,560,560);
-        p.text(rptMoney(side.price),665,y+17,20,RC.ink,760,186);
-        p.text(rptMoney(side.benefit),854,y+17,20,RC.ink,790,176);
-        p.text(rptDelta(side.diff),1029,y+17,19,side.diff===null?RC.muted:(side.diff>=0?RC.green:RC.redDeep),800,148);
+        p.text(name,78,y+5,19,RC.ink,780,454);
+        p.text(period,78,y+34,15,RC.muted,560,454);
+        cell(569,y,resp.five,resp.paidCovered,resp.diffFive);
+        cell(754,y,resp.twenty,resp.paidCovered,resp.diffTwenty);
+        cell(957,y,resp.full,resp.paidUncovered,resp.diffFull);
         y+=58;
       });
       y+=16;
     }
     p.rr(60,1487,1120,170,11,RC.cream);
-    p.text('비용 비교를 읽을 때',82,1505,21,RC.redDeep,820);
-    p.text('• 약물의 1년은 비용 산정 기간이며 실제 환자의 평균 치료기간을 뜻하지 않습니다.',82,1543,16,RC.ink,570,1060);
-    p.text('• 약가 전액부담·급여수가 환산 등 모형과 병원 공개가격·통계는 성격이 다릅니다.',82,1575,16,RC.ink,560,1060);
-    p.text('• 차액은 치료비와 정액보험금의 단순 비교이며 실제 부담액·실손 지급액은 반영하지 않습니다.',82,1607,16,RC.sub,560,1060);
+    p.text('비용 비교의 범위',82,1505,21,RC.redDeep,820);
+    p.text('• 급여 5%는 이미 본인부담을 반영한 수치이며, 같은 금액에 5%를 다시 곱하지 않습니다.',82,1543,16,RC.ink,570,1060);
+    p.text('• 20%는 동일 급여 원가에 적용한 교육용 가정이며 의료기관·치료에 따라 달라집니다.',82,1575,16,RC.ink,560,1060);
+    p.text('• 비급여 100%에는 공개가격과 약가·수가 모형이 혼합됩니다. 실제 병원청구·실손보험 반영 전 비교입니다.',82,1607,16,RC.sub,560,1060);
     return p.canvas;
   }
   function renderPrintReport(){
@@ -589,7 +675,7 @@
     Object.assign(selection,E.makeSelection());document.querySelector('input[name="year"][value="after"]').checked=true;
     openDetail=null;redraw();
   });
-  window.SIM_APP={selection,redraw,getRows:()=>costs,renderPrintReport};
+  window.SIM_APP={selection,redraw,getRows:()=>costs,getPatientResponse:id=>patientResponse(costs.find(r=>r.id===id)),renderPrintReport};
   redraw();
 })();
 </script>
